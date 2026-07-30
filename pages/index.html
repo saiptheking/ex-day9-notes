@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Hello Express!</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+  </head>
+  <body>
+    <h1>Express.JS Notes</h1>
+    <h2>Welcome to Express!</h2>
+    <p>This webpage is being hosted using Express at <code>index.js</code>!</p>
+    <h2>Client-Server Model</h2>
+    <p>This webpage follows the client-server model:</p>
+    <img src="https://darvishdarab.github.io/cs421_f20/assets/images/client-server-1-d85a93ea16590c10bed340dd78294d0d.png" width="500">
+    <p>When your computer, or the client, goes to a web URL like <a href="https://google.com" target="_blank">this link</a>, it sends a message(a request) to the server hosting that website to give them the content of the webpage. The server processes the request, and sends a response with the web contents back to your computer, so that your computer can display it. Servers can respond with things like HTML files(which allows you to see a webpage when you go to a web URL) or JSON data(we'll talk more about this later). This webpage does the same thing: When your computer tries to view it on the preview on the right, it sends a request to the server hosting the website(Stackblitz). Stackblitz responds by sending this file, index.html, to yoru computer, which displays it on your screen.</p>
+    <h2>Where Express Comes In</h2>
+    <p>We talked about the client-server model above. However, the server needs instructions to know which HTML files or JSON data to resond with when a request is recieved by it. To provide these instructions, we use a language called Express.</p>
+    <h2>What is Express?</h2>
+    <p>Express is a form of JS that allows us to manage web servers. Think of the filetree on your left as the server and the preview on the right as the client. Express is what tells the server(the filetree) which of the files to display on the client(the preview). You can view the Express code that controls this server at <code>index.js</code>.</p>
+    <h2>The App Object</h2>
+    <p>The app object is an object you can use in Express to manage requests and responses. Let's explore more of it below!</p>
+    <h2>GET Requests</h2>
+    <p>GET requests are a type of request a client can send to a server, asking the server to get a certain file and respond with it. To add a get request to your <code>index.js</code>, use the following syntax:</p>
+    <code>
+      <pre>
+app.get("/reqURL", (req, res) => {
+  res.send("Response")
+})
+    </pre>
+    </code>
+    <p>In the code above, this tells the server that, when the client sends a request to the URL "/reqURL", respond with the message "Response". Try adding this code to your <code>index.js</code> and then create a button below that links to "/reqURL"!</p>
+    <a href="/reqURL">
+      <button>Click me!</button>
+    </a>
+    <h2>Responding With a File</h2>
+    <p>When a client makes a request, it can respond in many ways. One way is to respond with a message via <code>res.send()</code>, as we used above. another way is to respond with a file, via <code>res.sendFile(resolve("path/to/file"))</code>. Try it below!</p>
+    <a href="/filereq">
+      <button>Click me!</button>
+    </a>
+    <h2>URL Arguments</h2>
+    <p>Express also lets you query for specific things you want in the URL you are going to. This allows the client to pass in specific arguments to the server in their request, so that the server can use those arguments in the response! Try it below!</p>
+    <a href="/top?size=small">Small</a>
+    <a href="/top?size=medium">Medium</a>
+    <a href="/top?size=large">Large</a>
+    <h2>Responding with JSON Data</h2>
+    <p>Another way you can respond is with JSON. JSON, or JavaScript Object Notation, is a way to easily send data to and fro the client and server. To use JSON to respond to a request made by the client, use <code>res.json()</code>. Let's try it with the pizza example, but make it respond with JSON at the end instead!</p>
+    <a href="/top?size=small">Small</a>
+    <a href="/top?size=medium">Medium</a>
+    <a href="/top?size=large">Large</a>
+    <h2>Recieving JSON</h2>
+    <p>Now you know how to send JSON. But, currently it is only displayed by the client as raw JSON. what If we wanted to incorporate this JSON in our webpage? To do this, we use fetch and async/await. Let's try these below!</p>
+      <button class="top" id="cheese">Cheese</button>
+      <button class="top" id="meat">Meat</button>
+      <button class="top" id="vegetable">Vegetable</button>
+      <div id="smalldiv">
+      
+      </div>
+    <script>
+      let smalldiv = document.querySelector("#smalldiv")
+      let tops = document.querySelectorAll(".top")
+      tops.forEach((top) => {
+        top.addEventListener("click", pizza)
+      })
+      async function pizza(event) {
+        let response = await fetch(`/order?topping=${event.target.id}&size=small`)
+        let data = await response.json()
+        let resp = document.createElement("p")
+        resp.innerHTML = `You ordered a ${data.size} ${data.topping} pizza`
+        smalldiv.appendChild(resp)
+      }
+    </script>
+    <h2>Handling Form Inputs</h2>
+    <p>When using HTML and Express, you can send the input a user provides in a HTML form to the server in a GET request, allowing the server to access that data and send a response accordingly. Try it below!</p>
+    <form id="pform">
+      <label for="size">Size: </label>
+      <input type="text" id="size" name="size"><br>
+      <label for="tops">Topping: </label>
+      <input type="text" id="tops" name="topping"><br>
+      <input type="submit" value="Submit">
+    </form>
+    <div id="outdiv">
+    
+    </div>
+    <p>But what if we want the browser to do something else other than just display the raw JSON: what if we wanted to incorporate that JSON in our webpage using async/await and fetch? Let's try it!</p>
+    <script>
+      let pform = document.querySelector("#pform")
+      let outdiv = document.querySelector("#outdiv")
+      let sizein = document.querySelector("#size")
+      let topsin = document.querySelector("#tops")
+      pform.addEventListener("submit", psubmit)
+      async function psubmit(event) {
+        event.preventDefault()
+        let size = sizein.value
+        let tops = topsin.value
+        let response = await fetch(`/order?topping=${tops}&size=${size}`)
+        let data = await response.json()
+        let ppara = document.createElement("p")
+        ppara.innerHTML = `You ordered a ${data.size} ${data.topping} pizza`
+        outdiv.appendChild(ppara)
+      }
+    </script>
+    <h2>The Real World: Databases and More</h2>
+    <p>Once you start coding in the real world, your client-server model is going to look less like above and more like this:</p>
+    <img src="https://substackcdn.com/image/fetch/$s_!g3db!,w_1200,h_675,c_fill,f_jpg,q_auto:good,fl_progressive:steep,g_auto/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4a38175b-11e8-40ae-879c-ab3ce2027089_2008x1252.png" width="500">
+    <p>Websites use databases to store data, such as data about users, data that a user puts in a form, etc. For example, if a user was to submit an HTML form, it would send a GET request to the Server with the form information. The server would then take that info, procces the form data, put it in the correct format, send that data to the databse to be stored, and then lastly send a message to the client confirming the successful form submission. Alternatively, if the client is asking for the data it typed into the form, it will send a request to the server, which will proccess that request, retrieve the necessary data from the database, and then send a response to the client with the necessary data. While we will not be covering databases in this course, this is useful to keep in mind as you continue programming.</p>
+  </body>
+</html>
